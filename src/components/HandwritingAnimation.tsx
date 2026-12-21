@@ -2,7 +2,9 @@ import {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {
   BLOCK_GRAPHEMES,
   LETTER_BLOCKS,
+  PS_GRAPHEMES,
   SIGNATURE_GRAPHEMES,
+  TOTAL_BODY_AND_SIGNATURE_GRAPHEMES,
   TOTAL_BODY_GRAPHEMES,
   TOTAL_LETTER_GRAPHEMES,
   WritingSpeed,
@@ -30,15 +32,21 @@ function locateGrapheme(globalIndex: number): {
   blockIndex: number;
   char: string;
   isEndOfBlock: boolean;
-  isSignature: boolean;
 } {
+  if (globalIndex >= TOTAL_BODY_AND_SIGNATURE_GRAPHEMES) {
+    const psIdx = globalIndex - TOTAL_BODY_AND_SIGNATURE_GRAPHEMES;
+    return {
+      blockIndex: LETTER_BLOCKS.length + 1,
+      char: PS_GRAPHEMES[psIdx] ?? ' ',
+      isEndOfBlock: psIdx >= PS_GRAPHEMES.length - 1,
+    };
+  }
   if (globalIndex >= TOTAL_BODY_GRAPHEMES) {
     const sigIdx = globalIndex - TOTAL_BODY_GRAPHEMES;
     return {
       blockIndex: LETTER_BLOCKS.length,
       char: SIGNATURE_GRAPHEMES[sigIdx] ?? ' ',
       isEndOfBlock: sigIdx >= SIGNATURE_GRAPHEMES.length - 1,
-      isSignature: true,
     };
   }
   let cursor = globalIndex;
@@ -49,7 +57,6 @@ function locateGrapheme(globalIndex: number): {
         blockIndex: i,
         char: BLOCK_GRAPHEMES[i][cursor],
         isEndOfBlock: cursor === len - 1,
-        isSignature: false,
       };
     }
     cursor -= len;
@@ -58,7 +65,6 @@ function locateGrapheme(globalIndex: number): {
     blockIndex: LETTER_BLOCKS.length - 1,
     char: ' ',
     isEndOfBlock: true,
-    isSignature: false,
   };
 }
 
@@ -80,14 +86,35 @@ export function HandwritingAnimation({
   const [isPausing, setIsPausing] = useState(false);
 
   const visibleBodyCount = Math.min(visibleCount, TOTAL_BODY_GRAPHEMES);
-  const visibleSigCount = Math.max(0, visibleCount - TOTAL_BODY_GRAPHEMES);
+  const visibleSigCount = Math.max(
+    0,
+    Math.min(visibleCount - TOTAL_BODY_GRAPHEMES, SIGNATURE_GRAPHEMES.length),
+  );
+  const visiblePsCount = Math.max(
+    0,
+    Math.min(
+      visibleCount - TOTAL_BODY_AND_SIGNATURE_GRAPHEMES,
+      PS_GRAPHEMES.length,
+    ),
+  );
+
   const isBodyActive = visibleCount < TOTAL_BODY_GRAPHEMES;
-  const showFlourish = visibleCount >= TOTAL_LETTER_GRAPHEMES;
+  const isSignatureActive =
+    !isBodyActive && visibleCount < TOTAL_BODY_AND_SIGNATURE_GRAPHEMES;
+  const isPsActive =
+    visibleCount >= TOTAL_BODY_AND_SIGNATURE_GRAPHEMES &&
+    visibleCount < TOTAL_LETTER_GRAPHEMES;
+  const showFlourish = visibleCount >= TOTAL_BODY_AND_SIGNATURE_GRAPHEMES;
 
   const visibleSignatureText =
     visibleSigCount >= SIGNATURE_GRAPHEMES.length
       ? SIGNATURE_GRAPHEMES.join('')
       : SIGNATURE_GRAPHEMES.slice(0, visibleSigCount).join('');
+
+  const visiblePsText =
+    visiblePsCount >= PS_GRAPHEMES.length
+      ? PS_GRAPHEMES.join('')
+      : PS_GRAPHEMES.slice(0, visiblePsCount).join('');
 
   // Track active pen anchor coordinate relative to the A4 paper container
   const updatePenPosition = useCallback(() => {
@@ -164,7 +191,9 @@ export function HandwritingAnimation({
   }, [visibleCount, phase]);
 
   const penVisible =
-    penPos.ready && (phase === 'writing' || phase === 'paused') && visibleCount < TOTAL_LETTER_GRAPHEMES;
+    penPos.ready &&
+    (phase === 'writing' || phase === 'paused') &&
+    visibleCount < TOTAL_LETTER_GRAPHEMES;
 
   return (
     <div className="flex flex-1 flex-col justify-between">
@@ -187,9 +216,30 @@ export function HandwritingAnimation({
         <HandwrittenSignature
           visibleText={visibleSignatureText}
           showFlourish={showFlourish}
-          isActiveAnchor={!isBodyActive && visibleCount < TOTAL_LETTER_GRAPHEMES}
+          isActiveAnchor={isSignatureActive}
           anchorRef={anchorRef}
         />
+
+        {/* Handwritten Post-Script New Year & IFS Exam wish */}
+        {(visiblePsCount > 0 || isPsActive) && (
+          <p
+            className="font-handwriting ink-text m-0 mt-5 break-words text-[14.25px] sm:text-[15px] leading-[1.58] font-normal select-text"
+            style={{
+              color: '#183a70',
+              letterSpacing: '0.009em',
+              wordSpacing: '0.03em',
+            }}
+          >
+            {visiblePsText}
+            {isPsActive && (
+              <span
+                ref={anchorRef}
+                aria-hidden="true"
+                className="inline-block w-[1px] h-[1.05em] align-middle"
+              />
+            )}
+          </p>
+        )}
       </div>
 
       {/* Live angled blue ballpoint pen cursor positioned over the A4 paper */}

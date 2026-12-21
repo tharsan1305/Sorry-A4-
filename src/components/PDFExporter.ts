@@ -1,6 +1,6 @@
 import html2canvas from 'html2canvas';
 import {jsPDF} from 'jspdf';
-import {LETTER_BLOCKS, LETTER_SIGNATURE} from '../data/letterContent';
+import {LETTER_BLOCKS, LETTER_PS, LETTER_SIGNATURE} from '../data/letterContent';
 
 // Exact A4 dimensions at 96 CSS DPI
 const A4_WIDTH_PX = 794;
@@ -181,6 +181,23 @@ function createSignatureNode(): HTMLDivElement {
   return wrapper;
 }
 
+function createPSNode(): HTMLParagraphElement {
+  const p = document.createElement('p');
+  p.textContent = LETTER_PS;
+  Object.assign(p.style, {
+    margin: '18px 0 0 0',
+    fontSize: '14.25px',
+    lineHeight: '1.55',
+    fontFamily: "'Kalam', 'Caveat', cursive",
+    color: '#183a70',
+    letterSpacing: '0.009em',
+    wordSpacing: '0.03em',
+    overflowWrap: 'break-word',
+    textShadow: '0 0 0.3px rgba(24,58,112,0.3)',
+  });
+  return p;
+}
+
 /**
  * Generates an exact A4 PDF preserving pastel pink borders, handwriting fonts,
  * blue ballpoint ink, emojis, and signature—automatically paginating across
@@ -248,6 +265,20 @@ export async function exportLetterAsPDF(
       pages.push(current.page);
       sigNode.style.marginTop = '16px';
       current.content.appendChild(sigNode);
+    }
+
+    const psNode = createPSNode();
+    current.content.appendChild(psNode);
+    if (
+      current.content.scrollHeight > USABLE_HEIGHT_PX &&
+      current.content.children.length > 1
+    ) {
+      current.content.removeChild(psNode);
+      current = createA4PageElement();
+      host.appendChild(current.page);
+      pages.push(current.page);
+      psNode.style.marginTop = '0px';
+      current.content.appendChild(psNode);
     }
 
     // Small settle delay so fonts & emojis paint cleanly before rasterization

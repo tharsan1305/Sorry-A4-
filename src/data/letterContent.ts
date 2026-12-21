@@ -31,6 +31,9 @@ export const LETTER_PARAGRAPHS: string[] = [
 
 export const LETTER_SIGNATURE = 'Your Friend 🤝😊';
 
+export const LETTER_PS =
+  'P.S. Advance Happy New Year bro! 🎉 Hope un IFS exam wish kandippa fulfill aaganum nu manasula irundhu wish panren. All the very best! 💪✨';
+
 export const LETTER_BLOCKS: LetterParagraph[] = [
   {
     id: 'greeting',
@@ -61,7 +64,7 @@ export const LETTER_BLOCKS: LetterParagraph[] = [
 
 /**
  * Splits a string into visual grapheme clusters so multi-codepoint emojis
- * like ❤️ and ❤️‍🩹 are always revealed whole instead of broken surrogates.
+ * are always revealed whole instead of broken surrogates.
  */
 export function splitGraphemes(text: string): string[] {
   if (typeof Intl !== 'undefined' && 'Segmenter' in Intl) {
@@ -77,13 +80,18 @@ export const BLOCK_GRAPHEMES: string[][] = LETTER_BLOCKS.map((block) =>
 
 export const SIGNATURE_GRAPHEMES: string[] = splitGraphemes(LETTER_SIGNATURE);
 
+export const PS_GRAPHEMES: string[] = splitGraphemes(LETTER_PS);
+
 export const TOTAL_BODY_GRAPHEMES = BLOCK_GRAPHEMES.reduce(
   (sum, list) => sum + list.length,
   0,
 );
 
-export const TOTAL_LETTER_GRAPHEMES =
+export const TOTAL_BODY_AND_SIGNATURE_GRAPHEMES =
   TOTAL_BODY_GRAPHEMES + SIGNATURE_GRAPHEMES.length;
+
+export const TOTAL_LETTER_GRAPHEMES =
+  TOTAL_BODY_AND_SIGNATURE_GRAPHEMES + PS_GRAPHEMES.length;
 
 export type WritingSpeed = 'slow' | 'normal' | 'fast';
 
