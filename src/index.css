@@ -1,0 +1,179 @@
+@import "tailwindcss";
+
+:root {
+  --ink-blue: #183a70;
+  --ink-blue-soft: rgba(24, 58, 112, 0.88);
+  --paper-white: #fdfbf8;
+  --paper-border: #ebbec9;
+  --paper-border-inner: #f5dde3;
+  --ivory-bg: #f8f2ec;
+  --rose-accent: #c96f84;
+  --rose-soft: #f2d5dc;
+  --text-warm: #362e2c;
+  --text-muted: #766865;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--ivory-bg);
+  color: var(--text-warm);
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-editorial {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.font-handwriting {
+  font-family: 'Kalam', 'Caveat', cursive;
+}
+
+.font-signature {
+  font-family: 'Caveat', 'Kalam', cursive;
+}
+
+.font-ui {
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Realistic subtle ballpoint ink absorption texture */
+.ink-text {
+  color: #183a70;
+  text-shadow:
+    0 0 0.35px rgba(24, 58, 112, 0.35),
+    0.15px 0.25px 0 rgba(24, 58, 112, 0.12);
+}
+
+/* Natural cotton A4 sheet shadow stack */
+.a4-paper-shadow {
+  box-shadow:
+    0 1px 1px rgba(45, 32, 24, 0.06),
+    0 6px 14px rgba(45, 32, 24, 0.08),
+    0 20px 44px rgba(45, 32, 24, 0.11),
+    0 42px 80px rgba(45, 32, 24, 0.07),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.72),
+    inset 0 0 28px rgba(186, 165, 145, 0.07);
+}
+
+/* Subtle horizontal ruled fiber feel (extremely faint cotton stationery lines) */
+.paper-cotton-surface {
+  background-color: #fdfbf8;
+  background-image:
+    radial-gradient(ellipse at 18% 12%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 60%),
+    radial-gradient(ellipse at 86% 90%, rgba(242, 232, 224, 0.45) 0%, rgba(255, 255, 255, 0) 58%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(229, 209, 214, 0.11) 0px,
+      rgba(229, 209, 214, 0.11) 1px,
+      transparent 1px,
+      transparent 29px
+    );
+}
+
+/* Delicate envelope shadow */
+.envelope-shadow {
+  box-shadow:
+    0 18px 46px rgba(112, 68, 76, 0.16),
+    0 6px 16px rgba(96, 56, 62, 0.1),
+    0 1px 2px rgba(96, 56, 62, 0.08);
+}
+
+/* Subtle scrollbar for mobile/desktop overflow */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(240, 232, 224, 0.5);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(188, 152, 160, 0.45);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(176, 128, 139, 0.65);
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .motion-safe-float {
+    animation: none !important;
+  }
+}
+
+/* Subtle ambient floating dust mote keyframes */
+@keyframes floatMote {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0;
+  }
+  18% {
+    opacity: var(--mote-opacity, 0.45);
+  }
+  82% {
+    opacity: var(--mote-opacity, 0.45);
+  }
+  100% {
+    transform: translate3d(var(--mote-drift-x, 18px), -88px, 0) scale(0.85);
+    opacity: 0;
+  }
+}
+
+.float-mote {
+  animation: floatMote var(--mote-duration, 14s) ease-in-out var(--mote-delay, 0s) infinite;
+}
+
+/* Clean A4 print styling */
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    width: 210mm !important;
+    min-height: 297mm !important;
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-sheet {
+    position: static !important;
+    width: 210mm !important;
+    max-width: 210mm !important;
+    min-height: 297mm !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    transform: none !important;
+    border-radius: 0 !important;
+    background: #fdfbf8 !important;
+  }
+
+  .print-backdrop {
+    background: #ffffff !important;
+    background-image: none !important;
+    padding: 0 !important;
+    min-height: auto !important;
+  }
+}

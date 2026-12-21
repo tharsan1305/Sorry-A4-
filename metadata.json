@@ -1,0 +1,6 @@
+{
+  "name": "A Letter From My Heart",
+  "description": "A realistic handwritten personal apology letter experience with an animated pastel envelope, textured A4 cotton paper, live blue ballpoint writing animation, subtle paper audio, print support, and A4 PDF export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
